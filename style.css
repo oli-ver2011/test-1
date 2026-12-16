@@ -17,11 +17,8 @@ body { margin: 0; font-family: var(--police); color: var(--bleu-fonce); line-hei
 a { color: inherit; } /* les liens gardent la couleur du texte */
 :focus-visible { outline: 3px solid var(--bleu-fonce); outline-offset: 3px; } /* contour visible quand on navigue au clavier */
 
-.xp { position: fixed; top: 0; left: 0; right: 0; height: 22px; background: var(--bleu-fonce); z-index: 20; } /* barre XP collée en haut */
-.xp-remplie { height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--menthe) 0 10px, var(--ciel) 10px 20px); transition: width 0.15s; } /* partie rayée qui se remplit */
-.xp-texte { position: absolute; right: 10px; top: 0; font-size: 0.8rem; line-height: 22px; color: var(--creme); font-weight: bold; text-shadow: 0 0 3px var(--bleu-fonce); } /* texte XP à droite */
 
-.entete { position: sticky; top: 22px; z-index: 10; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 10px 5%; background: var(--jaune); border-bottom: 3px solid var(--bleu-fonce); } /* bandeau jaune qui reste en haut */
+.entete { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 10px 5%; background: var(--jaune); border-bottom: 3px solid var(--bleu-fonce); } /* bandeau jaune qui reste en haut */
 .logo { font-weight: bold; font-size: 1.3rem; text-decoration: none; } /* nom en gras */
 nav { display: flex; flex-wrap: wrap; gap: 4px 12px; } /* liens du menu côte à côte */
 nav a { text-decoration: none; padding: 6px 10px; font-weight: bold; border-radius: 999px; } /* liens du menu en forme de pilule */
@@ -122,3 +119,93 @@ nav a.actif { background: var(--bleu-fonce); color: var(--jaune); } /* lien de l
 @keyframes salue { 0%, 60%, 100% { transform: rotate(0deg); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-10deg); } 50% { transform: rotate(8deg); } } /* mouvement de la main */
 @keyframes rebond { 0% { transform: scale(0.6); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } } /* grossit puis se calme */
 @keyframes explose { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } } /* le confetti part dans une direction */
+
+.vedette { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; border-top-color: var(--menthe); } /* grande carte : image puis texte, en colonne sur téléphone */
+.vedette-image, .vedette-image img { display: block; width: 100%; height: auto; } /* l'image prend toute la largeur disponible */
+.vedette-image img { border: 3px solid var(--bleu-fonce); border-radius: 14px; } /* contour arrondi autour de la capture */
+.vedette-texte p { margin-top: 8px; } /* espace dans le texte de la grande carte */
+
+@media (min-width: 700px) { /* règles pour les écrans moyens et grands */
+  main { max-width: 1100px; padding: 0 4% 48px; } /* la page est plus large */
+  .entete { padding: 12px 4%; } /* le bandeau suit la largeur */
+  .section { padding-top: 56px; } /* plus d'air entre les sections */
+  .vedette { flex-direction: column; } /* image au-dessus, sur toute la largeur, pour qu'elle soit la plus grande possible */
+  .vedette-texte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } /* texte organisé sur une ligne large */
+  .vedette-texte h3 { flex: 1 1 100%; font-size: 1.5rem; } /* le titre prend toute la ligne */
+  .vedette-texte p { flex: 1 1 300px; margin: 0; } /* description à côté du bouton */
+  .grille { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); } /* cartes plus larges */
+} /* fin des règles écrans moyens et grands */
+
+@media (min-width: 1200px) { /* règles pour les très grands écrans */
+  main { max-width: 1400px; padding: 0 3% 56px; } /* la page prend encore plus de place */
+  body { font-size: 1.15rem; } /* texte un peu plus grand */
+  .accueil { padding: 56px 48px; } /* l'accueil est plus spacieux */
+  .manette-zone { flex-basis: 340px; } /* la manette est plus grande */
+} /* fin des règles très grands écrans */
+.vedette-texte .etiquette { flex: 0 0 auto; margin: 0; } /* l'étiquette garde sa taille normale */
+
+/* --- galerie interactive et grands écrans --- */
+[hidden] { display: none !important; } /* ce qui est caché reste caché */
+html { scroll-padding-top: 100px; } /* les titres ne passent plus sous le menu */
+.carte.vedette:hover, .pret .carte.vedette.revele:hover { transform: none; box-shadow: var(--ombre); } /* la galerie ne bouge pas sous la souris */
+.galerie { min-width: 0; } /* évite de dépasser */
+.scene { position: relative; display: flex; height: clamp(240px, 50vw, 72vh); background: var(--creme); border: 3px solid var(--bleu-fonce); border-radius: 14px; overflow: hidden; } /* cadre de l'image */
+.agrandir { flex: 1; min-width: 0; min-height: 0; padding: 12px; border: 0; background: none; cursor: zoom-in; } /* image cliquable */
+.agrandir img { width: 100%; height: 100%; object-fit: contain; animation: apparait 0.3s; } /* image entière */
+.fleche { position: absolute; top: 50%; translate: 0 -50%; z-index: 1; width: 46px; height: 46px; border: 3px solid var(--bleu-fonce); border-radius: 50%; background: var(--jaune); color: var(--bleu-fonce); font-size: 1.6rem; line-height: 1; box-shadow: 3px 3px 0 var(--bleu-fonce); cursor: pointer; } /* flèches */
+.precedent { left: 10px; } /* flèche gauche */
+.suivant { right: 10px; } /* flèche droite */
+.vignettes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } /* choix des images */
+.vignette { padding: 6px 16px; border: 3px solid var(--bleu-fonce); border-radius: 999px; background: var(--blanc); color: var(--bleu-fonce); font: inherit; font-weight: bold; cursor: pointer; } /* un choix */
+.vignette[aria-pressed="true"] { background: var(--menthe); box-shadow: 3px 3px 0 var(--bleu-fonce); } /* choix actif */
+dialog { width: 96vw; height: 94vh; max-width: none; max-height: none; padding: 16px; background: var(--creme); border: 3px solid var(--bleu-fonce); border-radius: var(--rayon); } /* plein écran */
+dialog::backdrop { background: rgba(35, 48, 74, 0.85); } /* fond sombre */
+dialog > img { display: block; width: 100%; height: calc(100% - 70px); object-fit: contain; } /* image agrandie */
+.fermer { float: right; font: inherit; font-weight: bold; cursor: pointer; } /* bouton fermer */
+@media (min-width: 1200px) { main { max-width: 1800px; } } /* plus de place sur les grands écrans */
+@media (min-width: 1200px) { /* grands écrans : on remplit la largeur */
+  #pourquoi, #parcours { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); column-gap: 32px; align-items: start; } /* textes et cartes côte à côte */
+  #pourquoi h2, #parcours h2 { grid-column: 1 / -1; justify-self: start; } /* le titre sur sa ligne */
+} /* fin */
+.forme2 { left: auto; right: 24px; bottom: 18px; } /* carré rouge à droite, loin du texte */
+.forme3 { right: 100px; bottom: 24px; } /* rond vert à côté du carré */
+.agrandir { position: relative; } /* pour placer le message au centre */
+
+/* --- captures qui se déplient --- */
+.voir { justify-self: start; align-self: flex-start; font: inherit; font-weight: bold; cursor: pointer; margin: 0; } /* bouton pour ouvrir */
+.pli { display: grid; grid-template-rows: 0fr; margin-top: -16px; opacity: 0; visibility: hidden; transition: grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s, margin 0.7s, visibility 0.7s; } /* fermé : aucune place */
+.pli-contenu { min-height: 0; overflow: hidden; } /* cache ce qui dépasse */
+.pli .galerie { padding: 0 6px 6px 0; transform: translateY(-20px) scale(0.98); transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); } /* galerie un peu plus haut */
+.pli.ouvert { grid-template-rows: 1fr; margin-top: 0; opacity: 1; visibility: visible; } /* ouvert : la place se crée */
+.pli.ouvert .galerie { transform: none; } /* la galerie glisse à sa place */
+/* --- Tour de Suisse : même taille que les autres cartes --- */
+.grille .vedette { margin: 0; gap: 12px; } /* carte normale */
+.grille .vedette.large { grid-column: 1 / -1; } /* pleine largeur seulement quand les captures sont ouvertes */
+.grille .vedette-texte { order: -1; display: block; } /* texte en haut, comme les autres */
+.grille .vedette-texte h3 { font-size: 1.2rem; } /* titre de même taille */
+.grille .vedette-texte p { margin: 6px 0 0; } /* mêmes espaces */
+.grille .voir, .grille .vedette-texte .bouton { padding: 8px 14px; font-size: 0.95rem; } /* boutons plus petits */
+.grille .pli { margin-top: -12px; } /* fermé : aucune place */
+.grille .pli.ouvert { margin-top: 0; } /* ouvert */
+.grille { grid-auto-flow: dense; } /* pas de trou quand une carte s'élargit */
+.portrait .scene { height: min(75vh, 680px); } /* plus haut pour les écrans de téléphone */
+@media (max-width: 600px) { .portrait .fleche { display: none; } } /* téléphone : les flèches ne cachent plus l’image */
+/* --- animations douces --- */
+:root { --doux: cubic-bezier(0.22, 1, 0.36, 1); } /* démarre vite, finit en douceur */
+.bouton, .vignette, .fleche, nav a { transition: transform 0.45s var(--doux), box-shadow 0.45s var(--doux), background-color 0.35s, color 0.35s; } /* boutons et liens */
+.vignette:hover { transform: translateY(-2px); } /* le choix se soulève */
+.fleche:hover { transform: scale(1.1); } /* la flèche grossit */
+.bouton:active, .vignette:active, .fleche:active { transform: scale(0.95); } /* effet d'appui */
+.carte { transition: transform 0.45s var(--doux), box-shadow 0.45s var(--doux); } /* cartes */
+.pret .a-reveler { transition: opacity 0.9s var(--doux), transform 0.9s var(--doux); } /* apparition en défilant */
+.pret .a-reveler.revele { transition: opacity 0.9s var(--doux), transform 0.45s var(--doux), box-shadow 0.45s var(--doux); } /* après apparition */
+.barre span { transition: width 1.4s var(--doux); } /* barres de niveau */
+dialog { opacity: 0; transform: scale(0.94); transition: opacity 0.4s, transform 0.5s var(--doux), overlay 0.5s allow-discrete, display 0.5s allow-discrete; } /* plein écran fermé */
+dialog[open] { opacity: 1; transform: none; } /* plein écran ouvert */
+@starting-style { dialog[open] { opacity: 0; transform: scale(0.94); } } /* point de départ à l'ouverture */
+dialog::backdrop { transition: opacity 0.5s, overlay 0.5s allow-discrete, display 0.5s allow-discrete; opacity: 0; } /* fond fermé */
+dialog[open]::backdrop { opacity: 1; } /* fond ouvert */
+@starting-style { dialog[open]::backdrop { opacity: 0; } } /* départ du fond */
+::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: var(--doux); } /* les cartes glissent */
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: none; object-position: top left; overflow: clip; } /* le texte ne s'étire pas */
+.entete { view-transition-name: entete; } /* le menu reste au-dessus */
